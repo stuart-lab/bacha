@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 import os
 import tempfile
 from pathlib import Path
@@ -206,7 +207,7 @@ def count(
     target_cells = [name for s in samples for _, name in per_sample[s]]
     if not target_cells:
         raise ValueError("No cells to score (adata has 0 obs and `cells` not provided).")
-    duplicated = sorted({c for c in target_cells if target_cells.count(c) > 1})
+    duplicated = sorted(c for c, n in Counter(target_cells).items() if n > 1)
     if duplicated:
         raise ValueError(
             f"{len(duplicated)} output cell name(s) are used more than once "

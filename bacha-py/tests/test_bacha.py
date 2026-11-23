@@ -149,3 +149,17 @@ def test_bacha_inplace_requires_matching_obs(fake_inputs):
             inplace=True,
             verbose=False,
         )
+
+
+def test_bacha_rejects_duplicate_cell_names(fake_inputs):
+    cells = [f"cell_{i}" for i in range(50_000)] + ["cell_42", "cell_7"]
+    with pytest.raises(ValueError, match="2 output cell name\\(s\\)"):
+        bacha.count(
+            fake_inputs["adata"],
+            fragments=fake_inputs["fragments"],
+            index=fake_inputs["index"],
+            bacha_path=fake_inputs["bacha_path"],
+            cells=cells,
+            inplace=False,
+            verbose=False,
+        )
