@@ -1,25 +1,45 @@
 name: Deploy
 
+# Builds a static Linux binary and attaches it to the release. Run it by hand
+# (Actions > Deploy > Run workflow) to (re)build the binary for an existing tag.
 on:
   release:
-    types: [created]
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to build and upload the binary for
+        required: true
+
+permissions:
+  contents: write
 
 jobs:
   release:
-    name: release ${{ matrix.target }}
+    name: release x86_64-unknown-linux-musl
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - target: x86_64-unknown-linux-musl
-            archive: tar.gz tar.xz tar.zst
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      TARGET: x86_64-unknown-linux-musl
     steps:
-      - uses: actions/checkout@master
-      - name: Compile and release
-        uses: rust-build/rust-build.action@v1.4.5
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/checkout@v4
         with:
-          RUSTTARGET: ${{ matrix.target }}
-          ARCHIVE_TYPES: ${{ matrix.archive }}
+          ref: ${{ env.TAG }}
+
+      # Alpine's native toolchain is musl, so this gives a fully static binary
+      # without cross-compiling. cmake builds the bundled HDF5 and zlib-ng.
+      - name: Build static binary
+        run: |
+          docker run --rm -v "$PWD":/src -w /src rust:1-alpine sh -c \
+            'apk add --no-cache musl-dev g++ cmake make perl && cargo build --release --locked'
+
+      - name: Package and upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          name="bacha-${TAG}-${TARGET}"
+          mkdir "$name"
+          cp target/release/bacha README.md "$name"/
+          tar -czf "$name.tar.gz" "$name"
+          sha256sum "$name.tar.gz" > "$name.tar.gz.sha256"
+          gh release upload "$TAG" "$name.tar.gz" "$name.tar.gz.sha256" --clobber -R "$GITHUB_REPOSITORY"
