@@ -4,20 +4,31 @@
 \alias{IndexMotifs}
 \title{Extract motif matrices from a Bacha index}
 \usage{
-IndexMotifs(index, bacha.path = NULL)
+IndexMotifs(index, bacha.path = NULL, as = c("list", "PWMatrixList"))
 }
 \arguments{
 \item{index}{Path to a Bacha index file (\code{.bi}).}
 
 \item{bacha.path}{Path to the \code{bacha} executable. If \code{NULL}, looks it up
 on the system PATH.}
+
+\item{as}{Format of the result. \code{"list"} (default) returns the matrices
+as stored. \code{"PWMatrixList"} returns a \code{\link[TFBSTools:PWMatrixList]{TFBSTools::PWMatrixList()}} of
+log2 probability ratios against a uniform background, ready to pass to
+\code{\link[Signac:AddMotifs]{Signac::AddMotifs()}} as \code{pfm} (requires the TFBSTools package). Stored
+log-odds matrices are used as they are; counts are converted with a
+pseudocount of 0.8 (as \code{\link[TFBSTools:toPWM]{TFBSTools::toPWM()}} does), and probabilities
+with a pseudocount of 0.01. Matrices of type \code{"other"} cannot be
+converted and are dropped with a warning.}
 }
 \value{
-A list of numeric matrices named by feature ID, each with rows
-\code{A}, \code{C}, \code{G}, \code{T} and one column per motif position. Each matrix has a
-\code{name} attribute (the feature's display name) and a \code{type} attribute
-giving the values stored: \code{"counts"}, \code{"probabilities"}, \code{"logodds"} or
-\code{"other"}. The list can be passed to \code{\link[Signac:CreateMotifObject]{Signac::CreateMotifObject()}}.
+For \code{as = "list"}, a list of numeric matrices named by feature ID,
+each with rows \code{A}, \code{C}, \code{G}, \code{T} and one column per motif position. Each
+matrix has a \code{name} attribute (the feature's display name) and a \code{type}
+attribute giving the values stored: \code{"counts"}, \code{"probabilities"},
+\code{"logodds"} or \code{"other"}. For \code{as = "PWMatrixList"}, a
+\code{\link[TFBSTools:PWMatrixList]{TFBSTools::PWMatrixList()}} named by feature ID, with each matrix's
+\code{ID} and \code{name} set from the index.
 }
 \description{
 Returns the motif matrices stored in a Bacha index built from PWMs with
@@ -27,4 +38,15 @@ Indexes built from \code{positions} store no matrices.
 \details{
 Requires the \code{bacha} command-line tool, since the index file is read via
 \verb{bacha motifs}.
+}
+\examples{
+\dontrun{
+# add the motifs a Bacha index was built from to a Signac assay
+pwm <- IndexMotifs("mm10.j26.v1.bi", as = "PWMatrixList")
+object <- Signac::AddMotifs(
+  object = object,
+  genome = BSgenome.Mmusculus.UCSC.mm10::BSgenome.Mmusculus.UCSC.mm10,
+  pfm = pwm
+)
+}
 }

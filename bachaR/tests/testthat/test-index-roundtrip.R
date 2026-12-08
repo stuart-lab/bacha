@@ -77,4 +77,10 @@ test_that("an index written by R reads back through the CLI", {
   expect_named(motifs, "MA1")
   expect_equal(attr(motifs$MA1, "type"), "counts")
   expect_equal(as.vector(motifs$MA1), as.vector(pfm))
+
+  skip_if_not_installed("TFBSTools")
+  pwm <- IndexMotifs(path, bacha.path = bin, as = "PWMatrixList")
+  expect_s4_class(pwm, "PWMatrixList")
+  expect_named(pwm, "MA1")
+  expect_equal(unname(TFBSTools::name(pwm)), "Alpha")
 })
