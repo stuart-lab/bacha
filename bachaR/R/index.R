@@ -34,7 +34,8 @@
 #'   string. Values are stored as text. `BachaIndex()` writes `build_date`
 #'   (UTC, ISO 8601), `bacha_version`, `r_version`, `input` (`"pwm"` or
 #'   `"positions"`), `match_features`, `n_background`, `mindist`,
-#'   `max_matches` and `p_cutoff` (motif scanning only), `gc_jitter_sd`,
+#'   `max_matches`, `p_cutoff` and `motifmatchr_version` (motif scanning
+#'   only), `gc_jitter_sd`,
 #'   `seed`, `exclude`, `bias` (file name, when used), the number of
 #'   `open_regions` and `mask_regions` supplied, and `genome_version` (the
 #'   BSgenome package version, when installed), followed by any `metadata`
@@ -1073,6 +1074,13 @@ index_build_info <- function(
     mindist = mindist,
     max_matches = max_matches,
     p_cutoff = p_cutoff,
+    # motif matches depend on the scanner: motifmatchr < 1.36.1 applied the
+    # background correction with the wrong sign
+    motifmatchr_version = if (input == "pwm") {
+      as.character(x = packageVersion(pkg = "motifmatchr"))
+    } else {
+      NULL
+    },
     gc_jitter_sd = gc_jitter_sd,
     seed = seed %||% "none",
     exclude = collapse(x = exclude),

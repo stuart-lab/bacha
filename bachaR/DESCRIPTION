@@ -20,7 +20,7 @@ Imports:
     hdf5r,
     IRanges,
     Matrix,
-    motifmatchr,
+    motifmatchr (>= 1.36.1),
     RANN,
     S4Vectors,
     stats,

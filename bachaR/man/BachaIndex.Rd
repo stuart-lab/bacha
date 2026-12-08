@@ -148,7 +148,8 @@ user's PATH.
 string. Values are stored as text. \code{BachaIndex()} writes \code{build_date}
 (UTC, ISO 8601), \code{bacha_version}, \code{r_version}, \code{input} (\code{"pwm"} or
 \code{"positions"}), \code{match_features}, \code{n_background}, \code{mindist},
-\code{max_matches} and \code{p_cutoff} (motif scanning only), \code{gc_jitter_sd},
+\code{max_matches}, \code{p_cutoff} and \code{motifmatchr_version} (motif scanning
+only), \code{gc_jitter_sd},
 \code{seed}, \code{exclude}, \code{bias} (file name, when used), the number of
 \code{open_regions} and \code{mask_regions} supplied, and \code{genome_version} (the
 BSgenome package version, when installed), followed by any \code{metadata}
